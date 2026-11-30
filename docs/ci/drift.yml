@@ -34,10 +34,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
-          version: 2026.11.11
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+          version: 2026.11.14
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.DRIFT_ROLE_ARN }}
           aws-region: eu-west-1
@@ -53,7 +53,7 @@ jobs:
       # Exit 3: drift or a failed unit. Exit 1 or 2: tfcensus couldn't read the plans. The action
       # uploads the SARIF and writes the step summary before the step fails. It passes
       # <from>/report.json as --report-file.
-      - uses: sassdavid/tfcensus-action@f2e424405b36d9a380bf64f3ae4920652decff15 # v1.2.0
+      - uses: sassdavid/tfcensus-action@281f0a0735aa5770702f383cabd303372b0f6a00 # v1.2.1
         with:
           mode: report
           from: ${{ runner.temp }}/plans
