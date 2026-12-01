@@ -125,7 +125,7 @@ age except where the docs-site spec names the version ([ADR-0016](adr/0016-docs-
 | sassdavid/tfcensus-action | v1.0.1 (published 2026-11-15), only in the `docs/ci/drift.yml` example |
 | actions/dependency-review-action | v5.0.0 |
 | zizmorcore/zizmor-action | v0.8.1 |
-| actions/create-github-app-token | v3.3.0, only in `renovate.yml` |
+| actions/create-github-app-token | v3.4.0, in `renovate.yml`, `renovate-regen.yml` and `release-please.yml` |
 | renovatebot/github-action | v46.3.13 with Renovate 44.236.2, in `renovate.yml` and `renovate-config.yml`; Renovate updates both in one PR |
 
 Indirect modules are whatever MVS selects, except where govulncheck flags a known (even unreachable)

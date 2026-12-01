@@ -21,10 +21,10 @@ cli_identical=(
   .claude/rules/writing.md
   .gitattributes
   .github/jactionlint.yaml
-  .github/workflows/aube-lock.yml
   .github/workflows/ci.yml
   .github/workflows/docs.yml
   .github/workflows/renovate-config.yml
+  .github/workflows/renovate-regen.yml
   .github/workflows/renovate.yml
   .github/workflows/security.yml
   .golangci.yml

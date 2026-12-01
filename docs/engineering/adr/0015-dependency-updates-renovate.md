@@ -1,6 +1,7 @@
 # ADR-0015: Dependency updates with self-hosted Renovate
 
-- Status: accepted (2026-11-15)
+- Status: accepted (2026-11-15). Amended by [ADR-0018](0018-ci-gates-and-bot-tokens.md):
+  `renovate.yml` also runs after every push to `main`.
 
 ## Context
 Until 2026-11-15 both tool repos and both action repos had a `renovate.json`, but no workflow ran

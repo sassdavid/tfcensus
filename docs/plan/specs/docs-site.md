@@ -66,7 +66,7 @@ verbatim with VitePress `<<<` includes.
 - node 26.13.1 (the current LTS line) and aube 2.10.1, both in `mise.docs.toml` with
   `mise.lock` entries. CI uses `jdx/mise-action` with `MISE_ENV=docs`. No `setup-node`.
 - VitePress 1.6.4, pinned exactly. Renovate's npm manager updates `docs/package.json` and the
-  `aube-lock.yml` workflow refreshes the lockfile.
+  `renovate-regen.yml` workflow refreshes the lockfile (engineering ADR-0018).
 - CI installs with `aube install --frozen-lockfile`. Lifecycle scripts stay denied, except the
   packages `aube` reports as needing them, and those are listed in `aube-workspace.yaml` with a
   reason.
@@ -207,10 +207,10 @@ workflow_dispatch (ref, default: latest release tag) ─> docs.yml: build and de
   `docs/.vitepress/dist` with `actions/upload-pages-artifact`.
 - Doc-only fixes on main reach the site with the next release, or through `workflow_dispatch`
   with `ref: main` when the owner decides the change describes released behaviour.
-- `aube-lock.yml` runs on pushes to `renovate-self-hosted/**` by the Renovate App. It runs
-  `aube install` in `docs/` and commits `aube-lock.yaml` through the API with a token from the
-  `sassdavid-renovate` App, stored in an `aube-lock` environment whose deployment branches are
-  `renovate-self-hosted/**`.
+- `renovate-regen.yml` runs on pushes to `renovate-self-hosted/**`. It runs `aube install` in
+  `docs/` and `mise run docs:regen` without secrets, then commits the changed files through the API
+  with a token from the `sassdavid-renovate` App, stored in an `aube-lock` environment whose
+  deployment branches are `renovate-self-hosted/**` (engineering ADR-0018).
 - The repository's Pages settings: source "GitHub Actions", custom domain set, "Enforce HTTPS" on.
 
 ## Checks (shared)
@@ -248,13 +248,13 @@ Elsewhere:
   chromium-bidi, which has published without provenance since 10.4.0, and aube's trust policy
   rejects that downgrade. The Lighthouse scores of criterion 9 are measured by hand and recorded
   in the milestone evidence.
-- jactionlint checks `docs.yml` and `aube-lock.yml`.
+- jactionlint checks `docs.yml` and `renovate-regen.yml`.
 
 ## Sibling sharing
 
 | File | List in `scripts/sibling-diff.sh` |
 |---|---|
-| `.github/workflows/docs.yml`, `.github/workflows/aube-lock.yml` | identical |
+| `.github/workflows/docs.yml`, `.github/workflows/renovate-regen.yml` | identical |
 | `docs/.vitepress/llms.mts`, `social.mjs`, `social-check.mjs`, `third-party-check.mjs`, `a11y.mjs`, their `*.test.mjs`, `tokens.mjs`, `theme/index.ts` | identical |
 | `docs/aube-workspace.yaml`, `docs/.oxfmtrc.json`, `docs/.oxlintrc.json`, `mise.docs.toml`, `mise.docs.lock` | identical |
 | `scripts/gendocs/*` (CLI reference, config, env, exit codes, schemas, MCP) | identical |

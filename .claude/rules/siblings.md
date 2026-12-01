@@ -33,9 +33,11 @@ Keep the same in both siblings:
 
 ## Release process and accounts
 
-- release-please opens the release PR on `main`. Merging it creates the tag and a draft release,
-  then calls `release.yml` with `workflow_call`. Tags pushed with `GITHUB_TOKEN` don't trigger
-  workflows, so there is no tag-triggered release in normal use.
+- release-please runs with a `sassdavid-renovate` app token from the `renovate` environment, in
+  all four repos, because CI on a pull request that `GITHUB_TOKEN` opens waits for an approval
+  (the tool repos' engineering ADR-0018). It opens the release PR on `main`. Merging it creates the
+  tag and a draft release, then calls `release.yml` with `workflow_call`. `release.yml` has no tag
+  trigger: the app's tag would start it a second time.
 - goreleaser uploads the archives, checksums, SBOMs and the cosign bundle to that draft and
   publishes it. `actions/attest` adds build provenance for every archive.
 - In an action repo, release-please creates a draft `vX.Y.Z` release and its tag. The owner

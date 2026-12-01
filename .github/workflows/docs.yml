@@ -5,20 +5,9 @@ name: docs
 # the released binary. Actions > docs > Run workflow redeploys a ref, the latest release tag by
 # default. The custom domain and "Enforce HTTPS" live in the repository's Pages settings.
 on:
+  # Every pull request, so docs-ok always reports. The changes job decides whether the site is
+  # built (engineering ADR-0018).
   pull_request:
-    paths:
-      - docs/**
-      - scripts/gendocs/**
-      - scripts/gensite/**
-      - internal/**
-      - mise.toml
-      - schemas/**
-      - testdata/script/spec_scan_1.txtar
-      - testdata/golden/digest/kubectl.json
-      - mise.docs.toml
-      - mise.docs.lock
-      - .mise/locks/**
-      - .github/workflows/docs.yml
   workflow_call:
     inputs:
       tag:
@@ -35,13 +24,43 @@ on:
 permissions: {}
 
 # One deploy at a time, and a deploy is never cancelled halfway. Pull request builds get their own
-# group so they don't wait for a deploy.
+# group so they don't wait for a deploy, and a new push cancels the older build.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A pull request builds the site when it changes one of these inputs. Releases and manual runs
+  # always build.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      docs: ${{ steps.filter.outputs.docs }}
+    steps:
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the PR merge commit and its first parent, the base branch
+          persist-credentials: false
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          site_inputs='^(docs/|scripts/gendocs/|scripts/gensite/|internal/|schemas/|\.mise/locks/|mise\.toml$|mise\.docs\.(toml|lock)$|testdata/script/spec_scan_1\.txtar$|testdata/golden/digest/kubectl\.json$|\.github/workflows/docs\.yml$)'
+          docs=true
+          if [[ "$EVENT" == pull_request ]] && ! git diff --name-only HEAD^1 HEAD | grep -Eq "$site_inputs"; then
+            docs=false
+          fi
+          echo "docs=$docs" >>"$GITHUB_OUTPUT"
+          echo "build the site: $docs" >>"$GITHUB_STEP_SUMMARY"
+
   build:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -106,3 +125,24 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The check of this workflow that the main ruleset requires (engineering ADR-0018). It runs
+  # always(), because a skipped required check counts as passed. The build must succeed when the
+  # changes job asked for it and be skipped otherwise.
+  docs-ok:
+    if: always() && github.event_name == 'pull_request'
+    needs: [changes, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: the site built, or the pull request doesn't touch it
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          DOCS: ${{ needs.changes.outputs.docs }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          set -euo pipefail
+          echo "changes: $CHANGES, build the site: $DOCS, build: $BUILD" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$CHANGES" = success
+          if [[ "$DOCS" == true ]]; then test "$BUILD" = success; else test "$BUILD" = skipped; fi
