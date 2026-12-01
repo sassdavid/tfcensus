@@ -8,7 +8,7 @@ golangci-lint = "2.15.0"
 "go:github.com/google/go-licenses/v2" = "2.0.1"
 goreleaser = "2.20.3"
 syft = "1.57.2"
-jactionlint = "v2.6.0"
+jactionlint = "v2.7.0"
 
 [tasks.check]
 description = "Lint, race tests and govulncheck: the single verification command"
