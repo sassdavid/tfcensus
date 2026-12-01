@@ -83,9 +83,8 @@ jobs:
     needs: generate
     if: needs.generate.outputs.changed == 'true'
     # The app key is a secret of this environment, whose deployment branches are
-    # renovate-self-hosted/** only. The renovate environment allows main only. The name is older
-    # than this workflow, which first only refreshed the aube lockfile.
-    environment: aube-lock
+    # renovate-self-hosted/** only. The renovate environment allows main only.
+    environment: renovate-regen
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

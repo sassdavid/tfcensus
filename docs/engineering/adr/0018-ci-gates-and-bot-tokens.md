@@ -46,14 +46,16 @@ to bot pull requests as an app. None of them uses Renovate `postUpgradeTasks`.
 - `docs.yml` runs on every pull request. A `changes` job replaces the `paths` trigger and decides
   whether the site is built.
 - macOS: pull requests run `test` and `completion-shells` on ubuntu and windows. Pushes to `main`,
-  the release-please PR and pull requests with the `ci:fulltest` label add `macos-latest`.
+  the release-please PR and pull requests with the `ci:fulltest` label add `macos-latest`. The
+  action repos' `ci.yml` uses the same rule for `test`, `action` and `action-cosign`.
 - Concurrency: a pull request run cancels the older run of the same pull request. Each push to
   `main` gets its own group (`github.run_id`), so every commit there gets a result.
 - `renovate-regen.yml` replaces `aube-lock.yml`. On each push to `renovate-self-hosted/**`, a job
   without secrets runs `aube install` and `mise run docs:regen` and uploads the changed files. A
-  second job, in the `aube-lock` environment, accepts paths under `docs/` only (relgap also lets
-  its action.yml copy through), and commits them with `createCommitOnBranch` as the `sassdavid-renovate` app. It runs
-  nothing from the branch, so a bumped dependency can't reach the app token.
+  second job, in the `renovate-regen` environment (deployment branches `renovate-self-hosted/**`),
+  accepts paths under `docs/` only (relgap also lets its action.yml copy through), and commits them
+  with `createCommitOnBranch` as the `sassdavid-renovate` app. It runs nothing from the branch, so a
+  bumped dependency can't reach the app token.
 - `release-please.yml` runs release-please with a `sassdavid-renovate` token from the `renovate`
   environment, limited to contents and pull requests write. `release.yml` drops its tag trigger,
   because the app's tag would start it a second time, and gets `workflow_dispatch` with a tag input.

@@ -209,7 +209,7 @@ workflow_dispatch (ref, default: latest release tag) ─> docs.yml: build and de
   with `ref: main` when the owner decides the change describes released behaviour.
 - `renovate-regen.yml` runs on pushes to `renovate-self-hosted/**`. It runs `aube install` in
   `docs/` and `mise run docs:regen` without secrets, then commits the changed files through the API
-  with a token from the `sassdavid-renovate` App, stored in an `aube-lock` environment whose
+  with a token from the `sassdavid-renovate` App, stored in a `renovate-regen` environment whose
   deployment branches are `renovate-self-hosted/**` (engineering ADR-0018).
 - The repository's Pages settings: source "GitHub Actions", custom domain set, "Enforce HTTPS" on.
 
