@@ -57,3 +57,23 @@ jobs:
       contents: read
     steps:
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
+  # The check of this workflow that the main ruleset requires (engineering ADR-0018). It runs
+  # always() and passes when zizmor ran and dependency-review passed or was skipped (it runs on pull
+  # requests only). zizmor-action doesn't fail on findings: it uploads them to code scanning, and
+  # the ruleset's code scanning rule blocks a pull request that adds a zizmor alert. govulncheck
+  # stays out: it fails on a new vulnerability database entry whatever the pull request changes.
+  security-ok:
+    if: always()
+    needs: [zizmor, dependency-review]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: every job succeeded or was skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -e '.zizmor.result == "success" and (.["dependency-review"].result | IN("success", "skipped"))' <<<"$NEEDS" >/dev/null
