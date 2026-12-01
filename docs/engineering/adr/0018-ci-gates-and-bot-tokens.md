@@ -2,6 +2,8 @@
 
 - Status: accepted (2026-12-01). Amends [ADR-0015](0015-dependency-updates-renovate.md) (when
   Renovate runs) and [ADR-0016](0016-docs-site.md) (`aube-lock.yml` is now `renovate-regen.yml`).
+- Amended 2026-12-01: `security-ok`, the code scanning rule for zizmor and the gates in the action
+  repos.
 
 ## Context
 The runs of 2026-11-30 in relgap and tfcensus, and the 7 days before them, showed these problems:
@@ -23,6 +25,9 @@ The runs of 2026-11-30 in relgap and tfcensus, and the 7 days before them, showe
   (GitHub docs, "Control the concurrency of workflows and jobs"), so four or five `main` commits
   got no CI result.
 - The `main-protection` ruleset required no status check, so a red or unfinished PR could be merged.
+  No job in `security.yml` gated a merge either, and in relgap-action and tfcensus-action the
+  ruleset had no status check at all. zizmor-action doesn't fail on findings: it uploads them to
+  code scanning and leaves blocking to a ruleset (zizmor-action README).
 - Renovate ran weekly or by hand. It was started by hand five times on 2026-11-30 to rebase
   branches after merges.
 - A merge queue needs a repository owned by an organization (GitHub docs, "Managing a merge
@@ -43,6 +48,15 @@ to bot pull requests as an app. None of them uses Renovate `postUpgradeTasks`.
   requires both, from the GitHub Actions app (integration 15368), so no other app or token with
   `statuses: write` can satisfy them. "Require branches to be up to date" stays off: it would make
   Renovate rebase every open branch after each merge (`rebaseWhen` `auto`).
+- `security.yml` ends in a `security-ok` job. It passes when zizmor ran and dependency-review
+  passed, or was skipped outside pull requests. The ruleset requires it, and its "Require code
+  scanning results" rule blocks a pull request that adds a zizmor error or warning (zizmor's high
+  and medium findings). That check counts only alerts in code the pull request changed.
+  govulncheck stays out of the gate: on 2026-11-24 it failed on `main` and the release PR
+  because the vulnerability database got a new entry, and as a gate that would block every pull
+  request until the fix merges. It still fails its run and reports to code scanning.
+- The action repos' `ci.yml` ends in a `ci-ok` job too. Their ruleset requires `ci-ok`,
+  `security-ok` and the zizmor rule.
 - `docs.yml` runs on every pull request. A `changes` job replaces the `paths` trigger and decides
   whether the site is built.
 - macOS: pull requests run `test` and `completion-shells` on ubuntu and windows. Pushes to `main`,
@@ -66,7 +80,11 @@ to bot pull requests as an app. None of them uses Renovate `postUpgradeTasks`.
 
 ## Consequences
 - A macOS-only failure shows up on `main` after the merge, or earlier with `ci:fulltest`.
-- A new job in `ci.yml` must also go into `ci-ok`'s `needs`, or it stops gating merges.
+- A new job in `ci.yml` or `security.yml` must also go into the gate's `needs` (`ci-ok`,
+  `security-ok`), or it stops gating merges. govulncheck stays out of `security-ok` on purpose.
+- A pull request that adds a zizmor finding waits until the workflow is fixed or the line gets a
+  `# zizmor: ignore[<audit>]` comment with the reason. A govulncheck failure shows on the pull
+  request without blocking it.
 - Every pull request starts the small `changes` and `docs-ok` jobs.
 - Renovate PRs get a second commit by the same app when a generated file changed. The first CI
   run on Renovate's own commit can fail until that commit lands, and the new push cancels it.

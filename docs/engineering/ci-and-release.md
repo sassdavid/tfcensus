@@ -25,7 +25,7 @@ CI installs (`MISE_ENV=ci`): `release.yml` signs with cosign, and local snapshot
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `ci.yml` | PR (also when labelled), push main | lint; test matrix (ubuntu and windows on PRs; macos too on push main, the release-please PR and PRs labelled `ci:fulltest`) on the Go minor of the `go` directive; fuzz (`mise run fuzz`); docs-up-to-date; schema tests; SARIF dry run (upload-sarif with `CODEQL_ACTION_TEST_MODE` on each SARIF golden, so nothing is uploaded); completion-shells (the completion scripts in bash 5, bash 3.2, zsh, fish, nushell, pwsh on the same OSes as the test matrix and Windows PowerShell 5.1); goreleaser snapshot (6 archives, checksums, SBOMs, third-party notices, completions and man pages in every archive, man pages identical on a second run, and the container image where the repo has a `Dockerfile`); `ci-ok`, the required gate |
-| `security.yml` | PR, weekly | govulncheck (SARIF), zizmor, dependency review |
+| `security.yml` | PR, push main, weekly | govulncheck (SARIF to code scanning; fails its run, doesn't gate merges); zizmor (SARIF to code scanning, which the ruleset's code scanning rule gates); dependency review (PRs); `security-ok`, the required gate |
 | `live.yml` | nightly, manual, PRs that change `mise.e2e.toml`, `mise.e2e.lock`, `testdata/terragrunt/` or the workflow | `emulators`: inventory layers against moto and Floci service containers, pinned by digest (`mise run test:emulator`). `e2e`: with `MISE_ENV=e2e`, the cross-account `move` e2e and the drift e2e (terraform and tofu) against moto (`mise run test:move-e2e`, `mise run test:drift-e2e`), with the aws provider in `actions/cache`. `terragrunt-contract`: the pinned terragrunt against the recordings (`mise run test:contract`), with the raw diff in the step summary. A failed scheduled run notifies the owner through GitHub. **No AWS account needed.** An optional real-AWS OIDC job is added only if a sandbox account ever exists |
 | `release-please.yml` | push main | as the `sassdavid-renovate` app, from the `renovate` environment, so CI runs on the release PR without an approval: opens or updates the release PR (version bump + CHANGELOG.md from Conventional Commits). On merge it creates the tag and a draft release (`draft` + `force-tag-creation`), then calls `release.yml` and `docs.yml` |
 | `release.yml` | called by `release-please.yml` when a release is created; manual, with an existing tag. No tag trigger: the app's tag would start it twice | goreleaser: binaries, checksums, SBOM, cosign keyless signature, attestations. The Homebrew cask and the Scoop manifest are kept as the `package-manifests` workflow artifact until M19 publishes them and the container image. Secrets: `HOMEBREW_TAP_TOKEN`, `SCOOP_BUCKET_TOKEN` (unused until M19) |
@@ -51,45 +51,58 @@ Rules:
 
 ## Required checks and auto-merge
 
-The `main-protection` ruleset requires two checks, `ci-ok` from `ci.yml` and `docs-ok` from
-`docs.yml`, both from the GitHub Actions app (engineering ADR-0018). Auto-merge is allowed, so a
-pull request can wait for them and merge itself. Sources, checked on 2026-12-01: the GitHub docs
-pages "Available rules for rulesets", "Managing auto-merge for pull requests in your repository"
-and the REST pages "Update a repository ruleset" and "Update a repository".
+The `main-protection` ruleset requires three checks from the GitHub Actions app: `ci-ok` from
+`ci.yml`, `docs-ok` from `docs.yml` and `security-ok` from `security.yml`. Its code scanning rule
+also blocks a pull request that adds a zizmor alert, because zizmor-action uploads its findings to
+code scanning instead of failing the job (engineering ADR-0018). Auto-merge is allowed, so a pull
+request can wait for the checks and merge itself. relgap-action and tfcensus-action have the same
+ruleset without `docs-ok`. Sources, checked on 2026-12-01: the GitHub docs pages "Available rules
+for rulesets", "Set code scanning merge protection", "Managing auto-merge for pull requests in your
+repository", the REST pages "Update a repository ruleset" and "Update a repository", and the
+zizmor-action README.
 
-Set it up in the web UI, after both checks have run once on a pull request (the check search lists
+Set it up in the web UI, after the checks have run once on a pull request (the check search lists
 only checks that ran recently):
 
 1. Settings, Rules, Rulesets, `main-protection`.
 2. Tick "Require status checks to pass". Leave "Require branches to be up to date before merging"
    off: with it, Renovate rebases every open branch after each merge.
 3. Under "Additional settings", "Add checks": type `ci-ok`, pick the source "GitHub Actions" and
-   click the plus. Do the same for `docs-ok`. Save changes.
-4. Settings, General, Pull Requests: tick "Allow auto-merge".
-5. Issues, Labels, New label: `ci:fulltest`, "Run the CI jobs on macOS too".
+   click the plus. Do the same for `docs-ok` (tool repos only) and `security-ok`.
+4. Tick "Require code scanning results". Under "Required tools and alert thresholds", "Add tool":
+   `zizmor`, with Alerts "Errors and Warnings" and Security alerts "High or higher". zizmor writes
+   its high findings as errors and its medium ones as warnings, and gives them no security
+   severity, so the Alerts threshold is the one that applies. The check counts only alerts in code
+   the pull request changed. Save changes.
+5. Settings, General, Pull Requests: tick "Allow auto-merge".
+6. Issues, Labels, New label: `ci:fulltest`, "Run the CI jobs on macOS too".
 
 Or with `gh`, as a user whose token has the Administration write permission (a classic token with
 `repo`, or a fine-grained token with "Administration: Read and write"). The PUT replaces the whole
-ruleset, so the first command copies the current rules and adds the status check rule:
+ruleset, so the first command copies the current rules and replaces the status check and code
+scanning rules. In an action repo, drop `docs-ok` from the list:
 
 ```sh
 repo=sassdavid/tfcensus
 id=$(gh api "repos/$repo/rulesets" --jq '.[] | select(.name == "main-protection") | .id')
 gh api "repos/$repo/rulesets/$id" --jq '{name, target, enforcement, conditions, bypass_actors,
-  rules: ([.rules[] | select(.type != "required_status_checks")] + [{type: "required_status_checks",
-  parameters: {strict_required_status_checks_policy: false, do_not_enforce_on_create: false,
-  required_status_checks: [{context: "ci-ok", integration_id: 15368},
-  {context: "docs-ok", integration_id: 15368}]}}])}' >ruleset.json
+  rules: ([.rules[] | select(.type != "required_status_checks" and .type != "code_scanning")] +
+  [{type: "required_status_checks", parameters: {strict_required_status_checks_policy: false,
+  do_not_enforce_on_create: false, required_status_checks: [{context: "ci-ok", integration_id: 15368},
+  {context: "docs-ok", integration_id: 15368}, {context: "security-ok", integration_id: 15368}]}},
+  {type: "code_scanning", parameters: {code_scanning_tools: [{tool: "zizmor",
+  alerts_threshold: "errors_and_warnings", security_alerts_threshold: "high_or_higher"}]}}])}' >ruleset.json
 gh api --method PUT "repos/$repo/rulesets/$id" --input ruleset.json
 gh api --method PATCH "repos/$repo" -F allow_auto_merge=true
 gh label create ci:fulltest --repo "$repo" --description "Run the CI jobs on macOS too"
-gh api "repos/$repo/rules/branches/main" --jq '.[].type'   # lists required_status_checks
+gh api "repos/$repo/rules/branches/main" --jq '.[].type'   # lists required_status_checks and code_scanning
 ```
 
 15368 is the GitHub Actions app (`gh api apps/github-actions --jq .id`).
 
 To merge a pull request once its checks pass, click "Enable auto-merge" on it, or run
-`gh pr merge <number> --auto --squash`.
+`gh pr merge <number> --auto --squash`. A zizmor finding that is wrong for this repo gets a
+`# zizmor: ignore[<audit>]` comment with the reason on that line.
 
 ## Renovate
 
