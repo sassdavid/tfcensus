@@ -31,7 +31,7 @@ CI installs (`MISE_ENV=ci`): `release.yml` signs with cosign, and local snapshot
 | `release.yml` | called by `release-please.yml` when a release is created; manual, with an existing tag. No tag trigger: the app's tag would start it twice | goreleaser: binaries, checksums, SBOM, cosign keyless signature, attestations. The Homebrew cask and the Scoop manifest are kept as the `package-manifests` workflow artifact until M19 publishes them and the container image. Secrets: `HOMEBREW_TAP_TOKEN`, `SCOOP_BUCKET_TOKEN` (unused until M19) |
 | `renovate.yml` | push main, weekly (Mondays 01:17 UTC, inside the lock file maintenance window), manual | self-hosted Renovate as the `sassdavid-renovate` GitHub App, from the `renovate` environment (deployment branch `main`, secret `RENOVATE_APP_PRIVATE_KEY`, variable `RENOVATE_APP_CLIENT_ID`). Rules in `renovate.json`. Commits through the API, so they're signed; `mise lock` is allowed, so `mise.lock` follows `mise.toml` |
 | `docs.yml` | PR; called by `release-please.yml` after a release; manual (a ref, the latest release tag by default) | `changes` decides whether a PR touches the site or its generators; then with `MISE_ENV=docs`: `aube install --frozen-lockfile`, `mise run lint:docs`, `mise run docs:build` and `mise run docs:a11y` (with the runner's Google Chrome), then on a release or a manual run `actions/deploy-pages` to the `github-pages` environment (engineering ADR-0016). The custom domain and "Enforce HTTPS" are in the repository's Pages settings. `docs-ok`, the required gate |
-| `renovate-regen.yml` | pushes to `renovate-self-hosted/**` | `generate`, without secrets: `aube install` in `docs/` and `mise run docs:regen` (for example `docs/parts/supported-versions.md` after a terragrunt or tofu update), then uploads the changed files. `commit`: accepts paths under `docs/` only and commits them with `createCommitOnBranch` as the `sassdavid-renovate` app, from the `aube-lock` environment (deployment branches `renovate-self-hosted/**`, the same secret and variable names as `renovate`), so CI runs on the signed commit (engineering ADR-0018) |
+| `renovate-regen.yml` | pushes to `renovate-self-hosted/**` | `generate`, without secrets: `aube install` in `docs/` and `mise run docs:regen` (for example `docs/parts/supported-versions.md` after a terragrunt or tofu update), then uploads the changed files. `commit`: accepts paths under `docs/` only and commits them with `createCommitOnBranch` as the `sassdavid-renovate` app, from the `renovate-regen` environment (deployment branches `renovate-self-hosted/**`, the same secret and variable names as `renovate`), so CI runs on the signed commit (engineering ADR-0018) |
 | `renovate-config.yml` | PR and push main that change `renovate.json` | `renovate-config-validator --strict` with the Renovate version that `renovate.yml` runs |
 
 Rules:
@@ -106,7 +106,9 @@ Setup for a repo, all in the GitHub UI:
    Workflows, Issues and Commit statuses write; Checks, Administration, Dependabot alerts, Merge
    queues and Metadata read.
 3. Settings, Environments: create `renovate` with the deployment branch `main`, the secret
-   `RENOVATE_APP_PRIVATE_KEY` (the app's `.pem`) and the variable `RENOVATE_APP_CLIENT_ID`.
+   `RENOVATE_APP_PRIVATE_KEY` (the app's `.pem`) and the variable `RENOVATE_APP_CLIENT_ID`. In
+   the tool repos, also create `renovate-regen` with the deployment branch rule
+   `renovate-self-hosted/**` and the same secret and variable, for `renovate-regen.yml`.
 4. Turn on Issues, for the Dependency Dashboard.
 5. Settings, Advanced Security: turn on the dependency graph and Dependabot alerts. Leave
    Dependabot security updates off, so it doesn't open the same PRs as Renovate.

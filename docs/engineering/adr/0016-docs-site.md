@@ -1,7 +1,8 @@
 # ADR-0016: Documentation site with VitePress, aube and GitHub Pages
 
 - Status: accepted (2026-11-17). Amended by [ADR-0018](0018-ci-gates-and-bot-tokens.md):
-  `renovate-regen.yml` replaces `aube-lock.yml` and also regenerates the docs files.
+  `renovate-regen.yml` replaces `aube-lock.yml` and also regenerates the docs files, and the
+  `renovate-regen` environment replaces the `aube-lock` environment.
 
 ## Context
 The user docs are Markdown files in `docs/` that GitHub renders one by one, next to the cobra
