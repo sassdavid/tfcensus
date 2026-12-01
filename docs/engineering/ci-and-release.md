@@ -137,6 +137,55 @@ Dockerfile's `gcr.io` image makes Renovate try Google credentials, which probes 
 server that a GitHub runner doesn't have. Renovate then looks the image up anonymously, so the
 warning needs no action.
 
+## Renovate app key rotation
+
+The `sassdavid-renovate` app signs its installation tokens with a private key. Keys don't expire,
+an app can hold up to 25 of them, and GitHub recommends a second key so a rotation has no downtime
+(GitHub docs page "Managing private keys for GitHub Apps", checked on 2026-12-01). Rotate the key
+when it may have leaked, when someone who had the `.pem` loses access, and once a year.
+
+The key is the secret `RENOVATE_APP_PRIVATE_KEY` in 8 places. The variable
+`RENOVATE_APP_CLIENT_ID` doesn't change.
+
+| Repository | Where | Read by |
+| --- | --- | --- |
+| relgap, tfcensus | environment `renovate` | `renovate.yml`, `release-please.yml` |
+| relgap, tfcensus | environment `renovate-regen` | `renovate-regen.yml` |
+| relgap-action, tfcensus-action | environment `renovate` | `renovate.yml`, `release-please.yml` |
+| action-test | environment `renovate` | `renovate.yml` |
+| advent-of-code-rust | repository secret (a private repo on GitHub Free has no environments) | `renovate.yml` |
+
+1. github.com/settings/apps, `sassdavid-renovate`, General, Private keys: "Generate a private
+   key". The browser downloads the new `.pem`. Keep the old key until step 5.
+2. Compare the file's fingerprint with the one GitHub lists for the new key:
+   `openssl rsa -in new.pem -pubout -outform DER | openssl sha256 -binary | openssl base64`.
+3. Replace the secret in all 8 places with the whole file, including the `BEGIN` and `END` lines.
+   In the web UI: Settings, Environments, the environment, `RENOVATE_APP_PRIVATE_KEY`, edit; in
+   advent-of-code-rust: Settings, Secrets and variables, Actions. Or with `gh`, as a user whose
+   token has the Administration and Secrets write permissions:
+
+   ```sh
+   pem=new.pem
+   for repo in relgap tfcensus relgap-action tfcensus-action action-test; do
+     gh secret set RENOVATE_APP_PRIVATE_KEY --repo "sassdavid/$repo" --env renovate <"$pem"
+   done
+   for repo in relgap tfcensus; do
+     gh secret set RENOVATE_APP_PRIVATE_KEY --repo "sassdavid/$repo" --env renovate-regen <"$pem"
+   done
+   gh secret set RENOVATE_APP_PRIVATE_KEY --repo sassdavid/advent-of-code-rust <"$pem"
+   ```
+
+4. Check every place. Start `renovate.yml` by hand in all 6 repositories
+   (`gh workflow run renovate.yml --repo sassdavid/<repo>`) and wait for green runs.
+   `release-please.yml` uses the same `renovate` secret, so its next run on `main` confirms it.
+   The `commit` job of `renovate-regen.yml` runs only when a generated file changed: the next
+   Renovate PR that moves a version shown in the docs, such as the action pin in `docs/ci/`,
+   confirms the `renovate-regen` secret.
+5. Delete the old key on the app's page once every place passed. Until then the old key can still
+   sign tokens.
+6. Delete the `.pem` from your computer. The secrets are the only copies a workflow needs, and a
+   lost key is replaced by generating a new one.
+
 ## goreleaser essentials
 
 - Targets: `linux/{amd64,arm64}`, `darwin/{amd64,arm64}`, `windows/{amd64,arm64}`, built with `CGO_ENABLED=0`, `-trimpath`, `-ldflags "-s -w -X github.com/sassdavid/tfcensus/internal/buildinfo.version=..."` (`main` only calls `cli.Run`, so the ldflags variables live in `internal/buildinfo`, per ADR-0008 #2).
