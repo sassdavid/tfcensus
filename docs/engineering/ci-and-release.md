@@ -24,20 +24,22 @@ CI installs (`MISE_ENV=ci`): `release.yml` signs with cosign, and local snapshot
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci.yml` | PR, push main | lint; test matrix (ubuntu, macos, windows) on the Go minor of the `go` directive; fuzz (`mise run fuzz`); docs-up-to-date; schema tests; SARIF dry run (upload-sarif with `CODEQL_ACTION_TEST_MODE` on each SARIF golden, so nothing is uploaded); completion-shells (the completion scripts in bash 5, bash 3.2, zsh, fish, nushell, pwsh on three OSes and Windows PowerShell 5.1); goreleaser snapshot (6 archives, checksums, SBOMs, third-party notices, completions and man pages in every archive, man pages identical on a second run, and the container image where the repo has a `Dockerfile`) |
+| `ci.yml` | PR (also when labelled), push main | lint; test matrix (ubuntu and windows on PRs; macos too on push main, the release-please PR and PRs labelled `ci:fulltest`) on the Go minor of the `go` directive; fuzz (`mise run fuzz`); docs-up-to-date; schema tests; SARIF dry run (upload-sarif with `CODEQL_ACTION_TEST_MODE` on each SARIF golden, so nothing is uploaded); completion-shells (the completion scripts in bash 5, bash 3.2, zsh, fish, nushell, pwsh on the same OSes as the test matrix and Windows PowerShell 5.1); goreleaser snapshot (6 archives, checksums, SBOMs, third-party notices, completions and man pages in every archive, man pages identical on a second run, and the container image where the repo has a `Dockerfile`); `ci-ok`, the required gate |
 | `security.yml` | PR, weekly | govulncheck (SARIF), zizmor, dependency review |
 | `live.yml` | nightly, manual, PRs that change `mise.e2e.toml`, `mise.e2e.lock`, `testdata/terragrunt/` or the workflow | `emulators`: inventory layers against moto and Floci service containers, pinned by digest (`mise run test:emulator`). `e2e`: with `MISE_ENV=e2e`, the cross-account `move` e2e and the drift e2e (terraform and tofu) against moto (`mise run test:move-e2e`, `mise run test:drift-e2e`), with the aws provider in `actions/cache`. `terragrunt-contract`: the pinned terragrunt against the recordings (`mise run test:contract`), with the raw diff in the step summary. A failed scheduled run notifies the owner through GitHub. **No AWS account needed.** An optional real-AWS OIDC job is added only if a sandbox account ever exists |
-| `release-please.yml` | push main | opens or updates the release PR (version bump + CHANGELOG.md from Conventional Commits). On merge it creates the tag and a draft release (`draft` + `force-tag-creation`), then calls `release.yml` and `docs.yml` |
-| `release.yml` | called by `release-please.yml` when a release is created (tags pushed with `GITHUB_TOKEN` don't trigger workflows); also tag `v*` | goreleaser: binaries, checksums, SBOM, cosign keyless signature, attestations. The Homebrew cask and the Scoop manifest are kept as the `package-manifests` workflow artifact until M19 publishes them and the container image. Secrets: `HOMEBREW_TAP_TOKEN`, `SCOOP_BUCKET_TOKEN` (unused until M19) |
-| `renovate.yml` | weekly (Mondays 01:17 UTC, inside the lock file maintenance window), manual | self-hosted Renovate as the `sassdavid-renovate` GitHub App, from the `renovate` environment (deployment branch `main`, secret `RENOVATE_APP_PRIVATE_KEY`, variable `RENOVATE_APP_CLIENT_ID`). Rules in `renovate.json`. Commits through the API, so they're signed; `mise lock` is allowed, so `mise.lock` follows `mise.toml` |
-| `docs.yml` | PRs that change the site or its generators; called by `release-please.yml` after a release; manual (a ref, the latest release tag by default) | with `MISE_ENV=docs`: `aube install --frozen-lockfile`, `mise run lint:docs`, `mise run docs:build` and `mise run docs:a11y` (with the runner's Google Chrome), then on a release or a manual run `actions/deploy-pages` to the `github-pages` environment (engineering ADR-0016). The custom domain and "Enforce HTTPS" are in the repository's Pages settings |
-| `aube-lock.yml` | pushes to `renovate-self-hosted/**` that change `docs/package.json` | `aube install` in `docs/`, then commits `docs/aube-lock.yaml` through the API with a `sassdavid-renovate` token from the `aube-lock` environment (deployment branches `renovate-self-hosted/**`, the same secret and variable names as `renovate`), so CI runs on the signed commit |
+| `release-please.yml` | push main | as the `sassdavid-renovate` app, from the `renovate` environment, so CI runs on the release PR without an approval: opens or updates the release PR (version bump + CHANGELOG.md from Conventional Commits). On merge it creates the tag and a draft release (`draft` + `force-tag-creation`), then calls `release.yml` and `docs.yml` |
+| `release.yml` | called by `release-please.yml` when a release is created; manual, with an existing tag. No tag trigger: the app's tag would start it twice | goreleaser: binaries, checksums, SBOM, cosign keyless signature, attestations. The Homebrew cask and the Scoop manifest are kept as the `package-manifests` workflow artifact until M19 publishes them and the container image. Secrets: `HOMEBREW_TAP_TOKEN`, `SCOOP_BUCKET_TOKEN` (unused until M19) |
+| `renovate.yml` | push main, weekly (Mondays 01:17 UTC, inside the lock file maintenance window), manual | self-hosted Renovate as the `sassdavid-renovate` GitHub App, from the `renovate` environment (deployment branch `main`, secret `RENOVATE_APP_PRIVATE_KEY`, variable `RENOVATE_APP_CLIENT_ID`). Rules in `renovate.json`. Commits through the API, so they're signed; `mise lock` is allowed, so `mise.lock` follows `mise.toml` |
+| `docs.yml` | PR; called by `release-please.yml` after a release; manual (a ref, the latest release tag by default) | `changes` decides whether a PR touches the site or its generators; then with `MISE_ENV=docs`: `aube install --frozen-lockfile`, `mise run lint:docs`, `mise run docs:build` and `mise run docs:a11y` (with the runner's Google Chrome), then on a release or a manual run `actions/deploy-pages` to the `github-pages` environment (engineering ADR-0016). The custom domain and "Enforce HTTPS" are in the repository's Pages settings. `docs-ok`, the required gate |
+| `renovate-regen.yml` | pushes to `renovate-self-hosted/**` | `generate`, without secrets: `aube install` in `docs/` and `mise run docs:regen` (for example `docs/parts/supported-versions.md` after a terragrunt or tofu update), then uploads the changed files. `commit`: accepts paths under `docs/` only and commits them with `createCommitOnBranch` as the `sassdavid-renovate` app, from the `aube-lock` environment (deployment branches `renovate-self-hosted/**`, the same secret and variable names as `renovate`), so CI runs on the signed commit (engineering ADR-0018) |
 | `renovate-config.yml` | PR and push main that change `renovate.json` | `renovate-config-validator --strict` with the Renovate version that `renovate.yml` runs |
 
 Rules:
 - Actions are pinned by commit SHA (Renovate updates them).
 - `permissions:` start at `{}` and each job gets only what it needs. Release gets `id-token: write`, `attestations: write`, `contents: write` and `packages: write` (ghcr.io).
 - Release tags are created only by release-please, never by hand.
+- A pull request run cancels the older run of the same PR. Each push to `main` has its own
+  concurrency group, so every commit gets a result.
 - Workflows install tools with `jdx/mise-action` from `mise.toml` and `mise.lock`, so a tool has
   one version, a locked checksum (`mise install --locked`) and Renovate updates. `install_args` or
   `MISE_ENABLE_TOOLS` limits a job to the tools it uses. A tool that only one job needs goes in a
@@ -47,9 +49,52 @@ Rules:
   bash-completion), with the version pinned. The example workflows in `docs/ci/` follow the same
   rule with the user's mise files.
 
+## Required checks and auto-merge
+
+The `main-protection` ruleset requires two checks, `ci-ok` from `ci.yml` and `docs-ok` from
+`docs.yml`, both from the GitHub Actions app (engineering ADR-0018). Auto-merge is allowed, so a
+pull request can wait for them and merge itself. Sources, checked on 2026-12-01: the GitHub docs
+pages "Available rules for rulesets", "Managing auto-merge for pull requests in your repository"
+and the REST pages "Update a repository ruleset" and "Update a repository".
+
+Set it up in the web UI, after both checks have run once on a pull request (the check search lists
+only checks that ran recently):
+
+1. Settings, Rules, Rulesets, `main-protection`.
+2. Tick "Require status checks to pass". Leave "Require branches to be up to date before merging"
+   off: with it, Renovate rebases every open branch after each merge.
+3. Under "Additional settings", "Add checks": type `ci-ok`, pick the source "GitHub Actions" and
+   click the plus. Do the same for `docs-ok`. Save changes.
+4. Settings, General, Pull Requests: tick "Allow auto-merge".
+5. Issues, Labels, New label: `ci:fulltest`, "Run the CI jobs on macOS too".
+
+Or with `gh`, as a user whose token has the Administration write permission (a classic token with
+`repo`, or a fine-grained token with "Administration: Read and write"). The PUT replaces the whole
+ruleset, so the first command copies the current rules and adds the status check rule:
+
+```sh
+repo=sassdavid/tfcensus
+id=$(gh api "repos/$repo/rulesets" --jq '.[] | select(.name == "main-protection") | .id')
+gh api "repos/$repo/rulesets/$id" --jq '{name, target, enforcement, conditions, bypass_actors,
+  rules: ([.rules[] | select(.type != "required_status_checks")] + [{type: "required_status_checks",
+  parameters: {strict_required_status_checks_policy: false, do_not_enforce_on_create: false,
+  required_status_checks: [{context: "ci-ok", integration_id: 15368},
+  {context: "docs-ok", integration_id: 15368}]}}])}' >ruleset.json
+gh api --method PUT "repos/$repo/rulesets/$id" --input ruleset.json
+gh api --method PATCH "repos/$repo" -F allow_auto_merge=true
+gh label create ci:fulltest --repo "$repo" --description "Run the CI jobs on macOS too"
+gh api "repos/$repo/rules/branches/main" --jq '.[].type'   # lists required_status_checks
+```
+
+15368 is the GitHub Actions app (`gh api apps/github-actions --jq .id`).
+
+To merge a pull request once its checks pass, click "Enable auto-merge" on it, or run
+`gh pr merge <number> --auto --squash`.
+
 ## Renovate
 
-Self-hosted Renovate keeps dependencies current: `renovate.yml` runs it weekly as the
+Self-hosted Renovate keeps dependencies current: `renovate.yml` runs it after every push to
+`main`, weekly and by hand as the
 `sassdavid-renovate` GitHub App, and `renovate.json` holds the rules. The decisions and their
 reasons are in [ADR-0015](adr/0015-dependency-updates-renovate.md).
 

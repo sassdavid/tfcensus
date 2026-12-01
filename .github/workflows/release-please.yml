@@ -12,24 +12,35 @@ concurrency:
 
 jobs:
   release-please:
+    # The app key is a secret of this environment, whose deployment branches are main only.
+    environment: renovate
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write # create the release PR branch, tag and GitHub release
-      pull-requests: write
+    permissions: {} # release-please works with the app token below
     outputs:
       release_created: ${{ steps.rp.outputs.release_created }}
       tag_name: ${{ steps.rp.outputs.tag_name }}
     steps:
+      # CI runs on a pull request that GITHUB_TOKEN opens only after someone approves it (GitHub
+      # changelog, 2026-06-11), so release-please acts as the sassdavid-renovate app (engineering
+      # ADR-0018). Installation token for this repository only, expiring after 1 hour.
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          permission-contents: write # the release PR branch, the tag and the draft release
+          permission-pull-requests: write # open, update and label the release PR
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: rp
         with:
+          token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # Tags pushed with GITHUB_TOKEN don't trigger other workflows, so call the release
-  # workflow directly instead of relying on its tag trigger. $/ is the release workflow at the
-  # running commit, read from the repository rather than from a checkout.
+  # release.yml has no tag trigger: the app token's tag would start it a second time. $/ is the
+  # release workflow at the running commit, read from the repository rather than from a checkout.
   release:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'

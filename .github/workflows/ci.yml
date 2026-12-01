@@ -2,16 +2,47 @@ name: ci
 
 on:
   pull_request:
+    # labeled: adding ci:fulltest reruns the workflow with macOS (see the platforms job).
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 
 permissions: {}
 
+# A new push to a pull request cancels its older run. Every push to main gets a group of its own,
+# because a group keeps only one pending run and a newer run would replace it, leaving that commit
+# untested (engineering ADR-0018).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # GitHub's macOS arm64 runners are often not acquired, which cancels the job before it starts
+  # (engineering ADR-0018). Pull requests test on ubuntu and windows. Pushes to main, the
+  # release-please PR and pull requests labelled ci:fulltest add macos.
+  platforms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      os: ${{ steps.os.outputs.os }}
+    steps:
+      - id: os
+        env:
+          FULL: >-
+            ${{ github.event_name != 'pull_request'
+            || startsWith(github.head_ref, 'release-please--')
+            || contains(github.event.pull_request.labels.*.name, 'ci:fulltest') }}
+        run: |
+          set -euo pipefail
+          if [[ "$FULL" == true ]]; then
+            os='["ubuntu-latest","macos-latest","windows-latest"]'
+          else
+            os='["ubuntu-latest","windows-latest"]'
+          fi
+          echo "os=$os" >>"$GITHUB_OUTPUT"
+          echo "platforms: $os" >>"$GITHUB_STEP_SUMMARY"
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -33,10 +64,11 @@ jobs:
   # doesn't rename it.
   test:
     name: test (${{ matrix.os }})
+    needs: platforms
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.platforms.outputs.os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     permissions:
@@ -64,10 +96,11 @@ jobs:
   # ADR-0013): bash 5 with bash-completion, zsh, fish and nushell on ubuntu; bash 3.2 with brew
   # bash-completion v1 and zsh on macos; pwsh everywhere and Windows PowerShell 5.1.
   completion-shells:
+    needs: platforms
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.platforms.outputs.os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     permissions:
@@ -252,3 +285,21 @@ jobs:
             test "$got" = "$arch" || { echo "$repo:$tag is $got, want $arch"; exit 1; }
           done
           docker run --rm "$repo:$(docker image ls --format '{{.Tag}}' "$repo" | grep -m1 -- '-amd64$')" version
+
+  # The one check of this workflow that the main ruleset requires (engineering ADR-0018). A skipped
+  # required check counts as passed, so the gate runs always(), also when the run was cancelled,
+  # and passes only when every job it needs succeeded. needs lists every other job in this file.
+  ci-ok:
+    if: always()
+    needs: [platforms, lint, test, completion-shells, sarif-goldens, sarif, fuzz, docs, snapshot]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: every job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<<"$NEEDS" >/dev/null

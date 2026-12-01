@@ -1,10 +1,13 @@
 name: renovate
 
 # Self-hosted Renovate, authenticated as the owner's GitHub App (sassdavid-renovate). The update
-# rules are in renovate.json. Runs weekly, or by hand (Actions > renovate > Run workflow), for
-# example after ticking a checkbox on the Dependency Dashboard issue. The same file is in
+# rules are in renovate.json. Runs after every push to main, so branches that a merge left
+# conflicted are rebased without waiting, weekly, and by hand (Actions > renovate > Run workflow),
+# for example after ticking a checkbox on the Dependency Dashboard issue. The same file is in
 # both tool repos, both action repos and action-test.
 on:
+  push:
+    branches: [main]
   schedule:
     # Mondays 01:17 UTC: inside the lock file maintenance window of config:best-practices
     # (Mondays before 04:00 UTC), with room for a delayed start, and off the hour.
@@ -13,6 +16,8 @@ on:
 
 permissions: {}
 
+# A group keeps one pending run, and a newer run replaces it, so a burst of merges starts one more
+# Renovate run, not one per merge.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false # never interrupt a run halfway through pushing branches

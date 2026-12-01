@@ -38,7 +38,7 @@
       "groupName": "mise tools"
     },
     {
-      "description": "One PR for non-major updates of the exact versions in docs/package.json; aube-lock.yml commits docs/aube-lock.yaml on the branch (engineering ADR-0016)",
+      "description": "One PR for non-major updates of the exact versions in docs/package.json; renovate-regen.yml commits docs/aube-lock.yaml on the branch (engineering ADR-0018)",
       "matchManagers": ["npm"],
       "matchFileNames": ["docs/package.json"],
       "matchUpdateTypes": ["minor", "patch"],

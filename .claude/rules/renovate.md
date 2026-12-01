@@ -48,6 +48,9 @@ because options get renamed and `:configMigration` then opens a PR.
 
 ## The self-hosted run
 
+- `renovate.yml` runs after every push to the default branch, weekly and by hand. A merge often
+  leaves other Renovate branches conflicted (`mise.lock`, `go.sum`), and the next run rebases them.
+  The workflow's concurrency group keeps one pending run, so a burst of merges starts one run.
 - The app token asks only for the permissions listed in `renovate.yml`. The key lives in the
   `renovate` environment, whose deployment branch is `main`. advent-of-code-rust is a private
   repo on GitHub Free, which has no environments, so its key is a repository secret and the
@@ -60,11 +63,16 @@ because options get renamed and `:configMigration` then opens a PR.
 - `renovate-version` is pinned, and Renovate updates it, aged by the npm release of the same
   version.
 
-## Lockfiles Renovate can't update yet
+## Files Renovate can't update yet
 
-- When a package manager has no Renovate manager, a workflow on `renovate-self-hosted/**`
-  refreshes its lockfile and commits it through the API with an app token from its own
-  environment. Today that is `aube-lock.yml` for `docs/aube-lock.yaml` in the tool repos.
+- When a package manager has no Renovate manager, or a checked-in file is built from a version
+  Renovate updates, a workflow on `renovate-self-hosted/**` regenerates the file and commits it
+  through the API with an app token from its own environment. Today that is `renovate-regen.yml`
+  in the tool repos, for `docs/aube-lock.yaml` and the files `mise run docs:regen` writes
+  (engineering ADR-0018).
+- Such a workflow runs the generators in a job without secrets, because a bumped dependency runs
+  code there. A second job commits the result: it runs nothing from the branch and accepts only
+  the paths it expects.
 - Renovate doesn't check the release age of what such a workflow or lock file maintenance
   installs, so the package manager must: `docs/aube-workspace.yaml` sets aube's
   `minimumReleaseAge` to the same 3 days.
@@ -72,10 +80,9 @@ because options get renamed and `:configMigration` then opens a PR.
   spoofable. The branch filter and the environment's deployment branches limit it.
 - When Renovate releases an aube manager (renovatebot/renovate#44428) and `renovate-version`
   reaches that release, move to the standard way in both tool repos: let Renovate update
-  `docs/aube-lock.yaml`, delete `aube-lock.yml` and the `aube-lock` environment, drop the
-  workflow from `scripts/sibling-diff.sh`, and update engineering ADR-0016 and
-  `docs/engineering/ci-and-release.md`. Check that PR whenever you review a `renovate-version`
-  bump.
+  `docs/aube-lock.yaml`, drop the `aube install` step from `renovate-regen.yml`, and update
+  engineering ADR-0016, ADR-0018 and `docs/engineering/ci-and-release.md`. Check that PR whenever
+  you review a `renovate-version` bump.
 
 ## Release notes in pull requests
 

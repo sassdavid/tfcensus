@@ -1,10 +1,15 @@
 name: release
 
-# Normally called by release-please.yml after it creates the tag. The tag trigger covers a
-# manually re-pushed tag (tags are still only ever created by release-please).
+# Called by release-please.yml after it creates the tag. There is no tag trigger: release-please
+# creates the tag with the sassdavid-renovate app token, which would start this workflow a second
+# time (engineering ADR-0018). Actions > release > Run workflow releases an existing tag again.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release, e.g. v0.1.0
+        required: true
+        type: string
   workflow_call:
     inputs:
       tag:
@@ -24,7 +29,7 @@ permissions: {}
 # One release per tag at a time. A second run waits instead of cancelling an upload in progress.
 # The group differs from release-please's, which calls this workflow, so the two can't deadlock.
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
@@ -38,7 +43,7 @@ jobs:
       attestations: write
     env:
       MISE_ENV: ci # mise.ci.toml: the cosign that goreleaser signs checksums.txt with
-      TAG: ${{ inputs.tag || github.ref_name }}
+      TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

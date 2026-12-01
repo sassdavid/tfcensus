@@ -93,6 +93,16 @@ description = "Serve the docs site with live reload"
 dir = "docs"
 run = "MISE_ENV=docs mise exec -- aube exec vitepress dev ."
 
+# renovate-regen.yml runs this on Renovate branches (engineering ADR-0018). The generators exit 1
+# after they rewrite a stale file, so the first two lines only write; the last one must pass.
+[tasks."docs:regen"]
+description = "Regenerate every generated docs file after a dependency update, such as the supported versions from mise.toml"
+run = """
+go run ./scripts/gendocs || true
+go run ./scripts/gensite || true
+mise run docs
+"""
+
 [tasks."docs:build"]
 description = "Stale checks, llms.txt, PNG icons, the snippet check, unit tests, VitePress build with social cards, the card, third-party, docs URL and never-on-the-site checks, and the offline link check"
 run = [
