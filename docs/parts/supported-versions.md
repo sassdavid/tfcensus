@@ -2,7 +2,7 @@
 
 | Tool | Oldest version | End-to-end tests run | Features that need a newer version |
 |---|---|---|---|
-| terragrunt | 1.0.0 | 1.2.2 | none |
+| terragrunt | 1.0.0 | 1.2.3 | none |
 | terraform | 1.5.0 | 1.17.2 | removed and import for_each (1.7.0), use_lockfile (1.10.0), resource identity (1.12.0), query (1.14.0) |
-| OpenTofu (`tofu`) | 1.6.0 | 1.13.9 | removed and import for_each (1.7.0), state encryption (1.7.0), removed lifecycle and use_lockfile (1.10.0), resource identity (1.12.0), query (never) |
+| OpenTofu (`tofu`) | 1.6.0 | 1.13.10 | removed and import for_each (1.7.0), state encryption (1.7.0), removed lifecycle and use_lockfile (1.10.0), resource identity (1.12.0), query (never) |
 
