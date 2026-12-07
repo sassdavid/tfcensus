@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.2](https://github.com/sassdavid/tfcensus/compare/v0.10.1...v0.10.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** update aws-sdk-go-v2 monorepo ([#138](https://github.com/sassdavid/tfcensus/issues/138)) ([842affc](https://github.com/sassdavid/tfcensus/commit/842affcaa608c912cd856c4c8215e24dcbf9a0fd))
+* **deps:** update dependency oxfmt to v0.81.0 ([#139](https://github.com/sassdavid/tfcensus/issues/139)) ([d10cc39](https://github.com/sassdavid/tfcensus/commit/d10cc39d3d358f7530adb8a6532828f2c88e19c9))
+* **deps:** update module github.com/aws/smithy-go to v1.28.13 ([#137](https://github.com/sassdavid/tfcensus/issues/137)) ([2745c14](https://github.com/sassdavid/tfcensus/commit/2745c146b3750839f8b5140468a62a0b9ac0f3dd))
+* **deps:** update module github.com/johannesboyne/gofakes3 to v1.4.0 ([#140](https://github.com/sassdavid/tfcensus/issues/140)) ([79e4380](https://github.com/sassdavid/tfcensus/commit/79e438082a64e014af7fb0297f7490fcbbbc697c))
+* **deps:** update module github.com/modelcontextprotocol/go-sdk to v1.9.0 ([#141](https://github.com/sassdavid/tfcensus/issues/141)) ([62550d0](https://github.com/sassdavid/tfcensus/commit/62550d0c4c4d72fc2d48e7fb855269b7a133be57))
+
 ## [0.10.1](https://github.com/sassdavid/tfcensus/compare/v0.10.0...v0.10.1) (2026-12-01)
 
 
