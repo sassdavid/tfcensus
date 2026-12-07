@@ -52,8 +52,11 @@ jobs:
           set -euo pipefail
           site_inputs='^(docs/|scripts/gendocs/|scripts/gensite/|internal/|schemas/|\.mise/locks/|mise\.toml$|mise\.docs\.(toml|lock)$|testdata/script/spec_scan_1\.txtar$|testdata/golden/digest/kubectl\.json$|\.github/workflows/docs\.yml$)'
           docs=true
-          if [[ "$EVENT" == pull_request ]] && ! git diff --name-only HEAD^1 HEAD | grep -Eq "$site_inputs"; then
-            docs=false
+          if [[ "$EVENT" == pull_request ]]; then
+            # A here-string, not a pipe: grep -q exits at the first match, and under pipefail the
+            # SIGPIPE of git diff would flip the result at random (SC2337).
+            changed=$(git diff --name-only HEAD^1 HEAD)
+            grep -Eq "$site_inputs" <<<"$changed" || docs=false
           fi
           echo "docs=$docs" >>"$GITHUB_OUTPUT"
           echo "build the site: $docs" >>"$GITHUB_STEP_SUMMARY"

@@ -279,12 +279,15 @@ jobs:
           set -euo pipefail
           repo=ghcr.io/sassdavid/tfcensus
           docker image ls "$repo"
+          # grep reads a here-string, not a pipe: grep -m1 exits at the first match, and
+          # under pipefail the writer's SIGPIPE would fail the step at random (SC2337).
+          tags=$(docker image ls --format '{{.Tag}}' "$repo")
           for arch in amd64 arm64; do
-            tag=$(docker image ls --format '{{.Tag}}' "$repo" | grep -m1 -- "-$arch\$")
+            tag=$(grep -m1 -- "-$arch\$" <<<"$tags")
             got=$(docker image inspect --format '{{.Architecture}}' "$repo:$tag")
             test "$got" = "$arch" || { echo "$repo:$tag is $got, want $arch"; exit 1; }
           done
-          docker run --rm "$repo:$(docker image ls --format '{{.Tag}}' "$repo" | grep -m1 -- '-amd64$')" version
+          docker run --rm "$repo:$(grep -m1 -- '-amd64$' <<<"$tags")" version
 
   # The one check of this workflow that the main ruleset requires (engineering ADR-0018). A skipped
   # required check counts as passed, so the gate runs always(), also when the run was cancelled,
