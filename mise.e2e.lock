@@ -3,48 +3,48 @@
 lockfile_version = 4
 
 [[tools.opentofu]]
-version = "1.13.10"
+version = "1.13.11"
 backend = "aqua:opentofu/opentofu"
-specifiers = ["1.13.10"]
+specifiers = ["1.13.11"]
 
 [tools.opentofu."platforms.linux-x64"]
-checksum = "sha256:f606b6117ee03177374806d56d580bde7b512aff69f86d2b9f3148dced4ca375"
+checksum = "sha256:a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44"
 checksum_source = "mise-versions"
-url = "https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/784195222"
+url = "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/813176762"
 
 [tools.opentofu."platforms.macos-arm64"]
-checksum = "sha256:72d39c8492f04bb0fb1642615ad29fdfe35e6a344bd2ad425c5bc8559e7e2b61"
+checksum = "sha256:c8ee182ccaef2385133724d5267143aa209908f959abfa90be327348f21d9c4e"
 checksum_source = "mise-versions"
-url = "https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/784193904"
+url = "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/813176181"
 
 [[tools.terraform]]
-version = "1.17.2"
+version = "1.17.3"
 backend = "aqua:hashicorp/terraform"
-specifiers = ["1.17.2"]
+specifiers = ["1.17.3"]
 
 [tools.terraform."platforms.linux-x64"]
-checksum = "sha256:e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b"
-url = "https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_linux_amd64.zip"
+checksum = "sha256:c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510"
+url = "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip"
 
 [tools.terraform."platforms.macos-arm64"]
-checksum = "sha256:da0c7ef278a911347862758e7573a5907365e66485c2637cf5c217c5e227992e"
-url = "https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_darwin_arm64.zip"
+checksum = "sha256:1ec818694f4905a016f34daf131ea6e8a058d1c8fb031eca3b63a19d1f22d184"
+url = "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_darwin_arm64.zip"
 
 [[tools.terragrunt]]
-version = "1.2.3"
+version = "1.2.4"
 backend = "aqua:gruntwork-io/terragrunt"
-specifiers = ["1.2.3"]
+specifiers = ["1.2.4"]
 
 [tools.terragrunt."platforms.linux-x64"]
-checksum = "sha256:f975736bb03ad3b0242df920a213656510e6294e507782453da01045c00bef41"
+checksum = "sha256:a1dcd0977c1553f4f9de047f51b9d48e45d618a9aa2505ef68afd161dc744f5f"
 checksum_source = "mise-versions"
-url = "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/gruntwork-io/terragrunt/releases/assets/792178760"
+url = "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/gruntwork-io/terragrunt/releases/assets/827257667"
 
 [tools.terragrunt."platforms.macos-arm64"]
-checksum = "sha256:1bf085e1f02497dbbd0a84b53f9e9da4e2f5674a79620455abfd2d93bd33d90c"
+checksum = "sha256:3ed59dd304d5f581419abfb0130a2b872b50eef7fe3e020c6faf3e7e802957c8"
 checksum_source = "mise-versions"
-url = "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/gruntwork-io/terragrunt/releases/assets/792174753"
+url = "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/gruntwork-io/terragrunt/releases/assets/827256001"
