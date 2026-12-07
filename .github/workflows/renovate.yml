@@ -56,7 +56,7 @@ jobs:
         uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
         with:
           token: ${{ steps.app-token.outputs.token }}
-          renovate-version: 45.14.1 # Renovate updates it, see renovate.json
+          renovate-version: 45.15.1 # Renovate updates it, see renovate.json
           additional-env-list: OSV_OFFLINE_DATABASE_FORMAT
         env:
           # osvVulnerabilityAlerts downloads the OSV database on every run; split downloads only
