@@ -10,19 +10,19 @@ importers:
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
-        version: 4.14.1(playwright-core@1.65.2)
+        version: 4.14.1(playwright-core@1.66.0)
       '@fontsource-variable/public-sans':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/ibm-plex-mono':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.2
+        version: 5.3.2
       '@napi-rs/canvas':
         specifier: 1.2.1
         version: 1.2.1
       playwright-core:
-        specifier: 1.65.2
-        version: 1.65.2
+        specifier: 1.66.0
+        version: 1.66.0
       vitepress:
         specifier: 1.6.4
         version: 1.6.4(@algolia/client-search@5.64.0)(postcss@8.5.33)(search-insights@2.17.3)
@@ -292,11 +292,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/public-sans@5.3.0':
-    resolution: {integrity: sha512-AVfkmAt50BMXWpOO21FAntiJFKGX6xTc2dSL8dxtDteONe9IuRXJWGbs0EbG955vAMCq23ENeuopuW87cGWDSQ==}
+  '@fontsource-variable/public-sans@5.3.1':
+    resolution: {integrity: sha512-CqFfKAccDwwTjSB+8xcAyiCbOcd9V35/Jm/X01OjmAkzTX5+MO78vw09oNfX9qxYcdEf+/wTc0X0SjcEIkMXEQ==}
 
-  '@fontsource/ibm-plex-mono@5.3.0':
-    resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
+  '@fontsource/ibm-plex-mono@5.3.2':
+    resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
 
   '@iconify-json/simple-icons@1.2.102':
     resolution: {integrity: sha512-IwbAj1ZI6LBy+qU7sVYxB1wgbSSIDKjY9I0BnnpjfIdlqfXoYnBb80UvYA0WkodUFWfQyL4AjaKMg48fqX8sIw==}
@@ -815,8 +815,8 @@ packages:
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
-  playwright-core@1.65.2:
-    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1083,10 +1083,10 @@ snapshots:
     dependencies:
       '@algolia/client-common': 5.64.0
 
-  '@axe-core/playwright@4.14.1(playwright-core@1.65.2)':
+  '@axe-core/playwright@4.14.1(playwright-core@1.66.0)':
     dependencies:
       axe-core: 4.14.1
-      playwright-core: 1.65.2
+      playwright-core: 1.66.0
 
   '@babel/helper-string-parser@7.29.14': {}
 
@@ -1195,9 +1195,9 @@ snapshots:
   '@esbuild/win32-x64@0.21.5':
     optional: true
 
-  '@fontsource-variable/public-sans@5.3.0': {}
+  '@fontsource-variable/public-sans@5.3.1': {}
 
-  '@fontsource/ibm-plex-mono@5.3.0': {}
+  '@fontsource/ibm-plex-mono@5.3.2': {}
 
   '@iconify-json/simple-icons@1.2.102':
     dependencies:
@@ -1708,7 +1708,7 @@ snapshots:
 
   picocolors@1.1.1: {}
 
-  playwright-core@1.65.2: {}
+  playwright-core@1.66.0: {}
 
   postcss@8.5.33:
     dependencies:
