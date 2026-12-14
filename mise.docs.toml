@@ -3,8 +3,8 @@
 # mise.docs.lock.
 
 [tools]
-node = "26.14.0"
+node = "26.15.0"
 aube = "v2.11.3"
 lychee = "0.24.2"
-oxfmt = "0.78.0"
-oxlint = "1.94.0"
+oxfmt = "0.82.0"
+oxlint = "1.97.0"

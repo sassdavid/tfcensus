@@ -27,8 +27,8 @@ const GitHubAPIHost = "api.github.com"
 
 const (
 	defaultRetryMax     = 4
-	defaultRetryWaitMin = time.Second
-	defaultRetryWaitMax = 30 * time.Second
+	defaultMinRetryWait = time.Second
+	defaultMaxRetryWait = 30 * time.Second
 	attemptTimeout      = 2 * time.Minute
 	lowRemainingDivisor = 10 // slow down below 10% of the rate limit
 	minLowRate          = 0.2
@@ -100,10 +100,10 @@ func New(o Options) *http.Client {
 		o.RetryMax = defaultRetryMax
 	}
 	if o.RetryWaitMin == 0 {
-		o.RetryWaitMin = defaultRetryWaitMin
+		o.RetryWaitMin = defaultMinRetryWait
 	}
 	if o.RetryWaitMax == 0 {
-		o.RetryWaitMax = defaultRetryWaitMax
+		o.RetryWaitMax = defaultMaxRetryWait
 	}
 	if o.Clock == nil {
 		o.Clock = time.Now

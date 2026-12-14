@@ -2,13 +2,13 @@
 # docs/engineering/stack.md says why each tool is here.
 
 [tools]
-go = "1.27.4"
-golangci-lint = "2.15.0"
-"go:golang.org/x/vuln/cmd/govulncheck" = "1.9.0"
+go = "1.27.5"
+golangci-lint = "2.16.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
 "go:github.com/google/go-licenses/v2" = "2.0.1"
-goreleaser = "2.20.4"
+goreleaser = "2.20.6"
 syft = "1.57.2"
-jactionlint = "v2.7.0"
+jactionlint = "v2.7.2"
 
 [tasks.check]
 description = "Lint, race tests and govulncheck: the single verification command"
