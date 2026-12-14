@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.10.2](https://github.com/sassdavid/tfcensus/compare/v0.10.1...v0.10.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update aws-sdk-go-v2 monorepo ([#138](https://github.com/sassdavid/tfcensus/issues/138)) ([842affc](https://github.com/sassdavid/tfcensus/commit/842affcaa608c912cd856c4c8215e24dcbf9a0fd))
+* **deps:** update aws-sdk-go-v2 monorepo ([#147](https://github.com/sassdavid/tfcensus/issues/147)) ([3785ff3](https://github.com/sassdavid/tfcensus/commit/3785ff35927c603ad47c2a43e25896d2a4c8f163))
+* **deps:** update dependency oxfmt to v0.81.0 ([#139](https://github.com/sassdavid/tfcensus/issues/139)) ([d10cc39](https://github.com/sassdavid/tfcensus/commit/d10cc39d3d358f7530adb8a6532828f2c88e19c9))
+* **deps:** update go to 1.27.5 and the other mise tools ([#145](https://github.com/sassdavid/tfcensus/issues/145)) ([06f623f](https://github.com/sassdavid/tfcensus/commit/06f623fe10a693e7d859727ca9c5fec4eff3362f))
+* **deps:** update module github.com/aws/smithy-go to v1.28.13 ([#137](https://github.com/sassdavid/tfcensus/issues/137)) ([2745c14](https://github.com/sassdavid/tfcensus/commit/2745c146b3750839f8b5140468a62a0b9ac0f3dd))
+* **deps:** update module github.com/aws/smithy-go to v1.30.0 ([#151](https://github.com/sassdavid/tfcensus/issues/151)) ([597138c](https://github.com/sassdavid/tfcensus/commit/597138c7ef8de84af509c826fc70b7455b47e77d))
+* **deps:** update module github.com/google/jsonschema-go to v0.4.4 ([#148](https://github.com/sassdavid/tfcensus/issues/148)) ([887c3f6](https://github.com/sassdavid/tfcensus/commit/887c3f6083c929877b647b236bd6deb6503efb4e))
+* **deps:** update module github.com/johannesboyne/gofakes3 to v1.4.0 ([#140](https://github.com/sassdavid/tfcensus/issues/140)) ([79e4380](https://github.com/sassdavid/tfcensus/commit/79e438082a64e014af7fb0297f7490fcbbbc697c))
+* **deps:** update module github.com/modelcontextprotocol/go-sdk to v1.9.0 ([#141](https://github.com/sassdavid/tfcensus/issues/141)) ([62550d0](https://github.com/sassdavid/tfcensus/commit/62550d0c4c4d72fc2d48e7fb855269b7a133be57))
+* **deps:** update module github.com/modelcontextprotocol/go-sdk to v1.9.1 ([#149](https://github.com/sassdavid/tfcensus/issues/149)) ([ffcf1db](https://github.com/sassdavid/tfcensus/commit/ffcf1db534e907ea29d66bea7299059e6afa5497))
+* **deps:** update module golang.org/x/sys to v0.51.0 ([#152](https://github.com/sassdavid/tfcensus/issues/152)) ([eda3570](https://github.com/sassdavid/tfcensus/commit/eda3570f594fb41953f2fd1a070b5d1537d75939))
+
 ## [0.10.1](https://github.com/sassdavid/tfcensus/compare/v0.10.0...v0.10.1) (2026-12-01)
 
 
