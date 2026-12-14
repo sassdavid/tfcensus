@@ -6,26 +6,26 @@ require (
 	cel.dev/cel-go v0.33.4
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/adrg/xdg v0.5.3
-	github.com/aws/aws-sdk-go-v2 v1.49.0
-	github.com/aws/aws-sdk-go-v2/config v1.33.26
-	github.com/aws/aws-sdk-go-v2/credentials v1.21.7
-	github.com/aws/aws-sdk-go-v2/service/account v1.42.14
-	github.com/aws/aws-sdk-go-v2/service/cloudcontrol v1.38.15
-	github.com/aws/aws-sdk-go-v2/service/cloudformation v1.87.1
-	github.com/aws/aws-sdk-go-v2/service/cloudtrail v1.65.15
-	github.com/aws/aws-sdk-go-v2/service/configservice v1.76.3
-	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.74.4
-	github.com/aws/aws-sdk-go-v2/service/ec2 v1.352.0
-	github.com/aws/aws-sdk-go-v2/service/eks v1.106.0
-	github.com/aws/aws-sdk-go-v2/service/iam v1.69.0
-	github.com/aws/aws-sdk-go-v2/service/kms v1.63.3
-	github.com/aws/aws-sdk-go-v2/service/organizations v1.63.3
-	github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.33.15
-	github.com/aws/aws-sdk-go-v2/service/route53 v1.73.3
-	github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1
-	github.com/aws/aws-sdk-go-v2/service/s3control v1.82.1
-	github.com/aws/aws-sdk-go-v2/service/sts v1.54.0
-	github.com/aws/smithy-go v1.28.13
+	github.com/aws/aws-sdk-go-v2 v1.49.1
+	github.com/aws/aws-sdk-go-v2/config v1.33.30
+	github.com/aws/aws-sdk-go-v2/credentials v1.21.11
+	github.com/aws/aws-sdk-go-v2/service/account v1.43.0
+	github.com/aws/aws-sdk-go-v2/service/cloudcontrol v1.39.1
+	github.com/aws/aws-sdk-go-v2/service/cloudformation v1.88.1
+	github.com/aws/aws-sdk-go-v2/service/cloudtrail v1.66.1
+	github.com/aws/aws-sdk-go-v2/service/configservice v1.77.1
+	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.75.1
+	github.com/aws/aws-sdk-go-v2/service/ec2 v1.354.0
+	github.com/aws/aws-sdk-go-v2/service/eks v1.107.1
+	github.com/aws/aws-sdk-go-v2/service/iam v1.71.0
+	github.com/aws/aws-sdk-go-v2/service/kms v1.64.1
+	github.com/aws/aws-sdk-go-v2/service/organizations v1.65.0
+	github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.34.1
+	github.com/aws/aws-sdk-go-v2/service/route53 v1.74.0
+	github.com/aws/aws-sdk-go-v2/service/s3 v1.118.1
+	github.com/aws/aws-sdk-go-v2/service/s3control v1.83.1
+	github.com/aws/aws-sdk-go-v2/service/sts v1.56.1
+	github.com/aws/smithy-go v1.29.0
 	github.com/carapace-sh/carapace v1.18.2
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/x/ansi v0.12.0
@@ -68,19 +68,19 @@ require (
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/apparentlymart/go-textseg/v15 v15.0.0 // indirect
 	github.com/apparentlymart/go-textseg/v17 v17.0.1 // indirect
-	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.29 // indirect
-	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.12 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.15 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.15 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.15 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.27 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.16 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.15 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.15 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.15 // indirect
-	github.com/aws/aws-sdk-go-v2/service/signin v1.14.3 // indirect
-	github.com/aws/aws-sdk-go-v2/service/sso v1.39.8 // indirect
-	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.8 // indirect
+	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.30 // indirect
+	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.13 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.16 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.16 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.16 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.28 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.17 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.16 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.16 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.16 // indirect
+	github.com/aws/aws-sdk-go-v2/service/signin v1.15.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/sso v1.40.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.45.0 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/buger/jsonparser v1.6.1 // indirect
 	github.com/carapace-sh/carapace-shlex/v2 v2.1.4 // indirect
