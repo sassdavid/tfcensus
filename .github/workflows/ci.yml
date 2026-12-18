@@ -49,14 +49,14 @@ jobs:
     permissions:
       contents: read
     env:
-      MISE_ENV: ci # mise.ci.toml: the shellcheck that jactionlint and lint:shell run
+      MISE_ENV: ci # mise.ci.toml: the shellcheck that arbitre and lint:shell run
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
+          version: 2026.12.12
       - run: mise run lint
 
   # Go comes from mise.toml, the version lint, local builds and releases use
@@ -79,9 +79,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
+          version: 2026.12.12
           install_args: go
       - run: go version
       - name: go test -race
@@ -138,10 +138,10 @@ jobs:
       - name: fish
         if: runner.os == 'Linux'
         run: bash scripts/completion-shells.sh fish
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         if: runner.os == 'Linux'
         with:
-          version: 2026.12.6
+          version: 2026.12.12
           install: false
       - name: nushell through the carapace snippet
         if: runner.os == 'Linux'
@@ -190,7 +190,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         env:
           CODEQL_ACTION_TEST_MODE: "true"
         with:
@@ -206,9 +206,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
+          version: 2026.12.12
       - name: fuzz targets, 60s each
         run: mise run fuzz
 
@@ -221,9 +221,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
+          version: 2026.12.12
       - name: generated docs are up to date
         run: mise run docs
 
@@ -237,9 +237,9 @@ jobs:
         with:
           fetch-depth: 0 # goreleaser derives the version from tags
           persist-credentials: false
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
+          version: 2026.12.12
       - run: goreleaser check
       - run: mise run snapshot
       - name: 6 archives, checksums and SBOMs

@@ -43,10 +43,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+          version: 2026.12.12
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.DRIFT_ROLE_ARN }}
           aws-region: eu-west-1
@@ -58,7 +58,7 @@ jobs:
             --report-format json --log-format json --no-color \
             -- plan -refresh-only -lock=false -detailed-exitcode || true
       - id: tfcensus
-        uses: sassdavid/tfcensus-action@00e22b9ed5df19a3fe37bb5f2ec1416ea302d703 # v1.3.0
+        uses: sassdavid/tfcensus-action@e1549597c471002088dc1b584d73f967237f9fe7 # v1.3.1
         with:
           mode: report
           from: ${{ runner.temp }}/plans
@@ -99,7 +99,7 @@ jobs:
         with:
           name: drift-summary
           path: ${{ runner.temp }}/ai
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AI_ROLE_ARN }}
           aws-region: ${{ vars.AI_REGION }}
@@ -153,9 +153,9 @@ jobs:
           name: drift-summary
           path: ${{ runner.temp }}/ai
       # mise.lock is present, so the action runs mise install --locked.
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
+          version: 2026.12.12
           cache_key_prefix: mise-v1-${{ env.MISE_ENABLE_TOOLS }}
       - name: copilot
         env:

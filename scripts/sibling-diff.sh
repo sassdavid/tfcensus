@@ -20,7 +20,7 @@ cli_identical=(
   .claude/rules/go.md
   .claude/rules/writing.md
   .gitattributes
-  .github/jactionlint.yaml
+  .github/arbitre.yaml
   .github/workflows/ci.yml
   .github/workflows/docs.yml
   .github/workflows/renovate-config.yml
@@ -196,7 +196,7 @@ cli_similar=(
 action_identical=(
   .claude/rules/writing.md
   .gitattributes
-  .github/jactionlint.yaml
+  .github/arbitre.yaml
   .github/workflows/ci.yml
   .github/workflows/major-tag.yml
   .github/workflows/release-please.yml
