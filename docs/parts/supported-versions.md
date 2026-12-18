@@ -4,5 +4,5 @@
 |---|---|---|---|
 | terragrunt | 1.0.0 | 1.2.4 | none |
 | terraform | 1.5.0 | 1.17.3 | removed and import for_each (1.7.0), use_lockfile (1.10.0), resource identity (1.12.0), query (1.14.0) |
-| OpenTofu (`tofu`) | 1.6.0 | 1.13.11 | removed and import for_each (1.7.0), state encryption (1.7.0), removed lifecycle and use_lockfile (1.10.0), resource identity (1.12.0), query (never) |
+| OpenTofu (`tofu`) | 1.6.0 | 1.13.12 | removed and import for_each (1.7.0), state encryption (1.7.0), removed lifecycle and use_lockfile (1.10.0), resource identity (1.12.0), query (never) |
 

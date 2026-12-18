@@ -58,7 +58,7 @@ docs/
 mise.docs.toml            node, aube, lychee, oxfmt and oxlint pinned exactly for MISE_ENV=docs
 ```
 
-`docs/ci/*.yml` stay where they are. jactionlint checks them, and the CI guide embeds them
+`docs/ci/*.yml` stay where they are. arbitre checks them, and the CI guide embeds them
 verbatim with VitePress `<<<` includes.
 
 ## Toolchain (shared)
@@ -248,7 +248,7 @@ Elsewhere:
   chromium-bidi, which has published without provenance since 10.4.0, and aube's trust policy
   rejects that downgrade. The Lighthouse scores of criterion 9 are measured by hand and recorded
   in the milestone evidence.
-- jactionlint checks `docs.yml` and `renovate-regen.yml`.
+- arbitre checks `docs.yml` and `renovate-regen.yml`.
 
 ## Sibling sharing
 

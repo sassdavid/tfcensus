@@ -38,7 +38,7 @@ jobs:
       # the job ends. The app installation must grant every permission listed here.
       - name: Create GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
@@ -53,10 +53,10 @@ jobs:
           permission-merge-queues: read # merge queue detection
           permission-metadata: read
       - name: Run Renovate
-        uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
+        uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         with:
           token: ${{ steps.app-token.outputs.token }}
-          renovate-version: 45.28.5 # Renovate updates it, see renovate.json
+          renovate-version: 45.43.1 # Renovate updates it, see renovate.json
           additional-env-list: OSV_OFFLINE_DATABASE_FORMAT
         env:
           # osvVulnerabilityAlerts downloads the OSV database on every run; split downloads only

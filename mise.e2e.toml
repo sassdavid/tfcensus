@@ -5,4 +5,4 @@
 [tools]
 terraform = "1.17.3"
 terragrunt = "1.2.4"
-opentofu = "1.13.11"
+opentofu = "1.13.12"
