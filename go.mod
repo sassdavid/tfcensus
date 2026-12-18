@@ -28,7 +28,7 @@ require (
 	github.com/aws/smithy-go v1.30.0
 	github.com/carapace-sh/carapace v1.18.2
 	github.com/charmbracelet/colorprofile v0.4.3
-	github.com/charmbracelet/x/ansi v0.12.0
+	github.com/charmbracelet/x/ansi v0.12.1
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/google/go-cmp v0.7.0
 	github.com/google/jsonschema-go v0.4.4
