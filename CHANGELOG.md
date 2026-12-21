@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.3](https://github.com/sassdavid/tfcensus/compare/v0.10.2...v0.10.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update aws-sdk-go-v2 monorepo ([#156](https://github.com/sassdavid/tfcensus/issues/156)) ([951a67f](https://github.com/sassdavid/tfcensus/commit/951a67f51807a28ceee1d4ab292131235a33cc75))
+* **deps:** update module cel.dev/cel-go to v0.33.5 ([#160](https://github.com/sassdavid/tfcensus/issues/160)) ([dc71283](https://github.com/sassdavid/tfcensus/commit/dc71283ef6b1a07e975082adf6416baf6fa2ea33))
+* **deps:** update module github.com/aws/smithy-go to v1.31.2 ([#157](https://github.com/sassdavid/tfcensus/issues/157)) ([39d910d](https://github.com/sassdavid/tfcensus/commit/39d910d49d76e3b8626da3f6690134a308c3141b))
+* **deps:** update module github.com/charmbracelet/x/ansi to v0.12.1 ([#154](https://github.com/sassdavid/tfcensus/issues/154)) ([fe5ea9e](https://github.com/sassdavid/tfcensus/commit/fe5ea9ef4b7bae2d6c1f4e4840509ceada72bb1a))
+* **deps:** update module github.com/hashicorp/hcl/v2 to v2.26.0 ([#162](https://github.com/sassdavid/tfcensus/issues/162)) ([5321478](https://github.com/sassdavid/tfcensus/commit/5321478bdf4537e3b65e7cf0c0cd433228e19f24))
+* **deps:** update module github.com/klauspost/compress to v1.21.0 ([#158](https://github.com/sassdavid/tfcensus/issues/158)) ([c57e0c5](https://github.com/sassdavid/tfcensus/commit/c57e0c52a6efdc4333036b13cbcf309d9d2e4f9a))
+* **deps:** update module github.com/zclconf/go-cty to v1.20.1 ([#161](https://github.com/sassdavid/tfcensus/issues/161)) ([8f4a9a6](https://github.com/sassdavid/tfcensus/commit/8f4a9a62629866ca79c2e43026bec5dcaa4eaca0))
+
 ## [0.10.2](https://github.com/sassdavid/tfcensus/compare/v0.10.1...v0.10.2) (2026-12-14)
 
 
