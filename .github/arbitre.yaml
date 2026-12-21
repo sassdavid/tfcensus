@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/jdx/arbitre/v3.0.0/schema/arbitre-config.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jdx/arbitre/v3.1.0/schema/arbitre-config.json
 # mise run lint:actions (docs/engineering/ci-and-release.md). The default profile runs actionlint's
 # checks plus the security and policy rules worth failing a build on.
 profile: default
