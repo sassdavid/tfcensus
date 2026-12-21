@@ -1,6 +1,7 @@
 package audit_test
 
 import (
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -65,7 +67,8 @@ func TestReplicaRegion(t *testing.T) {
 		{Bucket: "acme-missing", Status: "Enabled"},
 	}, rep.Buckets[0].Replication)
 	i := slices.IndexFunc(rep.Incomplete, func(p audit.Problem) bool {
-		return p.Check == audit.CheckS3Replication && p.Message == "NotFound"
+		_, notFound := errors.AsType[*types.NotFound](p.Err)
+		return p.Check == audit.CheckS3Replication && notFound
 	})
 	require.NotEqual(t, -1, i, "a replica without a region is a problem: %+v", rep.Incomplete)
 	assert.ErrorContains(t, rep.Incomplete[i].Err, "replica acme-missing: head bucket:")
