@@ -8,8 +8,9 @@
     "description": "A security fix ships in a release: fix(deps) also for indirect modules",
     "semanticCommitType": "fix"
   },
-  "postUpdateOptions": ["gomodTidy"],
-  "ignorePaths": ["**/node_modules/**", "**/bower_components/**", "**/vendor/**", "**/examples/**", "**/__tests__/**", "**/test/**", "**/tests/**", "**/__fixtures__/**", "**/testdata/**"],
+  "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"],
+  "constraints": { "gomodMod": "v0.10.0" },
+  "ignorePaths": ["**/node_modules/**", "**/bower_components/**", "**/vendor/**", "**/examples/**", "**/__tests__/**", "**/test/**", "**/tests/**", "**/__fixtures__/**", "**/testdata/**", "**/.mise/locks/**", "**/.config/mise/locks/**"],
   "github-actions": {
     "managerFilePatterns": ["/^docs/ci/.+\\.ya?ml$/"]
   },
@@ -43,6 +44,13 @@
       "matchFileNames": ["docs/package.json"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "docs site packages"
+    },
+    {
+      "description": "Renovate looks these up in oxc-project/oxc's tags (oxfmt_v0.84.0) and finds no update, so use their npm releases",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["oxfmt", "oxlint"],
+      "overrideDatasource": "npm",
+      "overridePackageName": "{{{depName}}}"
     },
     {
       "description": "golangci-lint and its golden config move together (ADR-0008); re-apply the local overrides",
