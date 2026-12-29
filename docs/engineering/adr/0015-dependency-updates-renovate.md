@@ -33,8 +33,17 @@ Every repo runs the same `.github/workflows/renovate.yml` as the owner's GitHub 
   has no semantic commits or OSV alerts, because it releases nothing.
 - Go: the `go` directive is never bumped (version-policy.md), `constraintsFiltering: strict`,
   `gomodTidy`, OSV alerts, and `vulnerabilityAlerts.semanticCommitType: fix`, so a security fix
-  ships in a release.
-- `ignorePaths` adds `**/testdata/**`; the github-actions manager also reads `docs/ci/*.yml`.
+  ships in a release. `gomodUpdateImportPaths` rewrites the imports on a major update: without it
+  Renovate also skips `go mod tidy` there, and `lint:tidy` fails (relgap#195). It runs
+  marwan-at-work/mod, which `constraints.gomodMod` pins because the default is `@latest`.
+  Renovate doesn't update that pin.
+- `ignorePaths` is the list of Renovate's `:ignoreModulesAndTests` preset plus `**/testdata/**`. It
+  replaces the preset's list, so an entry Renovate adds later must be copied. The mise lock
+  directories (renovatebot/renovate#46847) were missing until 2026-12-29, and the npm manager
+  edited the generated `package.json` of oxfmt without its pin (relgap#108, #135, #155 and #194).
+- oxfmt and oxlint are looked up on npm. mise's registry maps them to `oxc-project/oxc`, whose tags
+  look like `oxfmt_v0.84.0`, so Renovate never proposed an update for `mise.docs.toml`.
+- The github-actions manager also reads `docs/ci/*.yml`.
 - The `renovate-version` input is aged by its npm release, because ghcr.io has no timestamps.
 
 ## Reasons
