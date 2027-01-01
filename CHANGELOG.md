@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.4](https://github.com/sassdavid/tfcensus/compare/v0.10.3...v0.10.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update aws-sdk-go-v2 monorepo ([#179](https://github.com/sassdavid/tfcensus/issues/179)) ([de1617a](https://github.com/sassdavid/tfcensus/commit/de1617a396a0adf8db1c060ae349d86f0d1b7e52))
+* **deps:** update module charm.land/lipgloss/v2 to v2.1.2 ([#180](https://github.com/sassdavid/tfcensus/issues/180)) ([259db8e](https://github.com/sassdavid/tfcensus/commit/259db8e7daf7f19650add3e85b7adbd30d871b91))
+* **deps:** update module github.com/aws/smithy-go to v1.33.1 ([#184](https://github.com/sassdavid/tfcensus/issues/184)) ([64e9865](https://github.com/sassdavid/tfcensus/commit/64e9865d9241ea16e21a73d3344b37a806d24260))
+* **deps:** update module github.com/charmbracelet/x/ansi to v0.12.4 ([#181](https://github.com/sassdavid/tfcensus/issues/181)) ([75dee0f](https://github.com/sassdavid/tfcensus/commit/75dee0f9eac14bcdb844d2334dc0718c380803b0))
+
 ## [0.10.3](https://github.com/sassdavid/tfcensus/compare/v0.10.2...v0.10.3) (2026-12-29)
 
 
