@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
-          version: 2026.12.19
+          version: 2026.12.20
           install_args: go node aube
       # Lifecycle scripts stay denied: only packages allowed in aube-workspace.yaml may build.
       # aube turns on --frozen-lockfile when CI is set. This flag lets it rewrite a stale lockfile.
